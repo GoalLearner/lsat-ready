@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LSAT Ready</title>
+<meta name="claude:search" content="A day-by-day LSAT study planner for an April test date, built for short focused blocks. Each day shows a few timed study blocks with a big countdown timer, check-offs, a ruled legal-pad look, a week grid of the whole plan, practice test score tracking with a chart, a missed-question log, and reference cards on logical reasoning and reading comprehension.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+/* VOICE everyday study tool: calm, plain, one thing at a time
+   IDEA a yellow legal pad: blue rules, red margin line, the day's to-do written on it
+   PICTURE today's session itself: big timer over three ruled blocks you tick off
+   COLOUR legal-pad yellow ground, ink navy, red margin accent, blues for plan phases
+   TYPE Archivo 800 display + Atkinson Hyperlegible text (built for easy reading)
+   LAYOUT laptop: session left, countdown + progress right; phone: title, session, side card */
+:root{color-scheme:light dark;--bg:light-dark(#f6efc9,#12151c);--pad:light-dark(#fff7c2,#191d26);--panel:light-dark(#ffffff,#1f2430);--ink:light-dark(#1b2130,#eceadf);--mute:light-dark(#566079,#a6aec0);--rule:light-dark(#a9c3e6,#2d364a);--red:light-dark(#c8372a,#ff6f5f);--blue:light-dark(#234e9c,#86a8ff);--p0:light-dark(#b9cfee,#33415f);--p1:light-dark(#6f9adb,#4a6cb3);--p2:light-dark(#234e9c,#86a8ff);--p3:var(--red);--line:light-dark(#d9d2ab,#2f3546)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
+h1{font-size:clamp(32px,5vw,46px);font-weight:800}
+h2{font-size:24px;font-weight:800;margin-bottom:12px}
+h3{font-size:18px;font-weight:700}
+a{color:var(--blue)}
+p{margin:.3em 0}
+.band{padding:clamp(20px,3vw,40px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--pad) repeating-linear-gradient(transparent 0 31px,var(--rule) 31px 32px);position:relative;padding-bottom:0}
+header:before{content:"";position:absolute;top:0;bottom:0;left:max(calc(5vw - 10px),6px);border-left:3px double var(--red)}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 24px}
+.top p{color:var(--mute);font-size:16px}
+nav{display:flex;flex-wrap:wrap;gap:4px;margin-top:18px}
+nav a{padding:10px 14px;min-height:44px;text-decoration:none;color:var(--ink);font-weight:700;border-radius:8px 8px 0 0}
+nav a[aria-current]{background:var(--bg);box-shadow:inset 0 3px 0 var(--red)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+.muted{color:var(--mute)}
+.small{font-size:15px}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:700}
+button:hover{border-color:var(--blue)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.pri{background:var(--blue);color:light-dark(#fff,#0f1320);border-color:var(--blue)}
+input,select,textarea{padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);width:100%}
+label{font-weight:700;font-size:15px;display:block;margin:10px 0 4px}
+.dayhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+.dnav{display:flex;gap:6px}
+.dnav button{padding:8px 12px}
+.tag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:14px;font-weight:700;color:#fff;white-space:nowrap}
+.blks{list-style:none;margin:14px 0 0;padding:0;border-top:1px solid var(--rule)}
+.blk{display:grid;grid-template-columns:44px 64px minmax(0,1fr) auto;gap:12px;align-items:start;padding:14px 0;border-bottom:1px solid var(--rule)}
+.blk.on h3,.blk.on p{color:var(--mute)}
+.blk.on h3{text-decoration:line-through}
+.chk{width:44px;height:44px;padding:0;border-radius:50%;border:2px solid var(--blue);background:transparent;color:transparent;font-size:22px;line-height:1}
+.blk.on .chk{background:var(--blue);color:light-dark(#fff,#0f1320)}
+.bm{font-family:Archivo,sans-serif;font-weight:800;font-size:20px;padding-top:8px;white-space:nowrap}
+.bt p{font-size:16px;margin-top:4px}
+@media(max-width:600px){.blk{grid-template-columns:44px minmax(0,1fr)}.bm{grid-column:2;padding:0;font-size:16px;order:-1}.blk .go{grid-column:2;justify-self:start}}
+.timer{background:var(--pad) repeating-linear-gradient(transparent 0 31px,var(--rule) 31px 32px);border-radius:12px;padding:18px 20px;margin-top:14px;border:1px solid var(--line)}
+#clock{font-family:Archivo,sans-serif;font-weight:800;font-size:clamp(64px,13vw,112px);line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.timer.up #clock{color:var(--red)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.steps span{padding:4px 10px;border-radius:99px;background:var(--panel);border:1px solid var(--line);font-size:15px;font-weight:700}
+.big{font-family:Archivo,sans-serif;font-weight:800;font-size:clamp(56px,8vw,80px);line-height:1;color:var(--red)}
+.meter{height:10px;background:var(--bg);border-radius:99px;overflow:hidden;margin:6px 0 14px;border:1px solid var(--line)}
+.meter i{display:block;height:100%;background:var(--blue)}
+.note{border-left:4px solid var(--red);padding:8px 12px;background:var(--pad);border-radius:0 8px 8px 0;margin-top:14px;font-size:16px}
+.weeks{display:grid;grid-template-columns:auto repeat(7,minmax(0,1fr));gap:4px;align-items:center;max-width:620px}
+.weeks .wl{font-size:14px;color:var(--mute);padding-right:6px;white-space:nowrap}
+.weeks .hd{font-size:13px;color:var(--mute);text-align:center}
+.cell{min-height:34px;padding:0;border-radius:6px;border:2px solid transparent;position:relative;overflow:hidden;background:var(--bg)}
+.cell b{position:absolute;inset:auto 0 0 0;background:currentColor;opacity:.95}
+.cell.today{border-color:var(--ink)}
+.cell.rest{background:transparent;border:1px dashed var(--line)}
+.cell.test{background:var(--red)}
+.cell.blank{visibility:hidden}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:15px;margin:10px 0 16px}
+.legend span:before{content:"";display:inline-block;width:14px;height:14px;border-radius:4px;background:var(--c);margin-right:6px;vertical-align:-2px}
+.kd{list-style:none;padding:0;margin:0}
+.kd li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--rule)}
+.kd b{white-space:nowrap}
+.fig{position:relative;min-height:280px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{paint-order:stroke;stroke:var(--panel);stroke-width:4px;font-size:14px;fill:var(--ink)}
+.bars div{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr) 2.5em;gap:10px;align-items:center;padding:4px 0;font-size:15px}
+.bars i{display:block;height:14px;border-radius:4px;background:var(--red)}
+.bars em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--rule);vertical-align:top}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+.two{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+@media(min-width:760px){.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.f3{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:0 12px}
+.ref h3{margin-top:18px}
+.ref ol,.ref ul{padding-left:1.3em;margin:.4em 0}
+.ref li{margin:.25em 0}
+.ref dt{font-weight:700;margin-top:8px}
+.ref dd{margin:0 0 0 0}
+.mono{font-family:ui-monospace,Consolas,monospace;font-size:16px;background:var(--bg);padding:1px 6px;border-radius:4px}
+details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+@media(prefers-reduced-motion:no-preference){.timer.run #clock{animation:pulse 2s ease-in-out infinite}}
+@keyframes pulse{50%{opacity:.82}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <div class="top">
+   <div><h1>LSAT Ready</h1><p>90 minutes a day, six days a week, one rest day.</p></div>
+   <p id="hdr"></p>
+  </div>
+  <nav id="nav">
+   <a href="#today">Today</a><a href="#plan">Plan</a><a href="#method">Method</a><a href="#learn">Learn</a><a href="#scores">Scores</a><a href="#setup">Setup</a>
+  </nav>
+ </div>
+</header>
+<main class="band"><div class="wrap" id="main"></div></main>
+
+<template id="t-method">
+<div class="two ref">
+ <div class="card">
+  <h2>Every LR question, same 3 steps</h2>
+  <ol>
+   <li><b>Engage with every sentence.</b> Go slow. Don't move to the next sentence until you understand this one. React to it: agree, doubt, find it silly.</li>
+   <li><b>Destroy the argument.</b> Find the conclusion and what supports it. Then find the hole, like a bulldozer.</li>
+   <li><b>Predict.</b> Read the question, then stop before A–E and say what the answer should be.</li>
+  </ol>
+  <p>Then be ruthless with the answers: go A to E in order, cross out the wrong ones as you go. About 80% of the choices on the test are wrong.</p>
+  <p class="muted small">Read the argument first, then the question. No tricks, no shortcuts: the same steps every time.</p>
+  <h2 style="margin-top:22px">Every RC passage, 3 steps</h2>
+  <ol>
+   <li><b>Engage with every sentence.</b> Active reading, slow.</li>
+   <li><b>After each sentence, ask: what does the author think?</b> Agree, disagree, mixed? Be a detective.</li>
+   <li><b>Summarize before the questions.</b> Main point in 2–3 sentences, out loud or on scratch paper.</li>
+  </ol>
+  <p>The first question is usually the main point. You already have it. Going slow on the passage means you go fast on the questions.</p>
+  <h2 style="margin-top:22px">Review: two mistakes per miss</h2>
+  <p>Every wrong answer is two mistakes. For each miss, and for each one you got right by guessing:</p>
+  <ol><li>Why is the right answer right?</li><li>Why did my pick look good, and why is it wrong?</li><li>Which step slipped? Log it on the Scores page.</li></ol>
+ </div>
+ <div class="card">
+  <h2>How practice works</h2>
+  <ul>
+   <li><b>Daily, not crammed.</b> 90 minutes, six days, one rest day. It's like learning a language.</li>
+   <li><b>Slow first, then the clock.</b> Weeks 3–7 are untimed sections to get the form right. Then the time limit shrinks week by week until it's real test time.</li>
+   <li><b>Lots of practice tests.</b> A section almost every day, a full test every week once timing starts, two a week in the last month. Every test gets a full review the next day.</li>
+   <li><b>Oldest tests for practice, newest for full tests.</b> There are thousands of real questions. Don't hoard them, and don't waste them by not reviewing.</li>
+   <li><b>Reading comp every day.</b> It's slower to improve, so it never takes a day off.</li>
+   <li><b>Sleep and eat.</b> Studying tired gave one coach years of no progress.</li>
+  </ul>
+  <h2 style="margin-top:22px">Making it stick</h2>
+  <ul>
+   <li>Same time, same place, every day.</li>
+   <li>Phone in another room. One browser tab.</li>
+   <li>Work in the blocks. Take the 5-minute breaks between them: stand up, water, no scrolling.</li>
+   <li>Stuck starting? Open LawHub and do one question. That's enough to begin.</li>
+   <li>Study on a quiet video call with a friend if that helps you stay put.</li>
+   <li>Missed a day? Don't double up. Just do today.</li>
+  </ul>
+  <h2 style="margin-top:22px">What you need</h2>
+  <p><b>Free LawHub account</b> (<a href="https://www.lsac.org/lsat/prep">lsac.org/lsat/prep</a>): 4 official practice tests plus drill sets. Enough for weeks 1–2.</p>
+  <p><b>LawHub Advantage</b>, about $124 a year: 70+ official tests in the real test screen. The plan needs it from week 3. An LSAC fee waiver includes it free.</p>
+  <p class="muted small">Older tests include Logic Games sections. That section was removed in August 2024. Skip it.</p>
+ </div>
+</div>
+<div class="card ref" style="margin-top:20px">
+ <h2>Where this plan comes from</h2>
+ <div class="two">
+  <dl>
+   <dt><a href="https://youtu.be/s98CtTlCIsg">Blueprint LSAT (174 scorer): how long to study each day</a></dt><dd>The schedule: 1.5 hours a day, six days, one rest day, about 10 hours a week. Not a cram exam.</dd>
+   <dt><a href="https://youtu.be/95ycsXTFGyg">Diego Sarmiento (180): exact method for every question</a></dt><dd>The 3 LR steps and the 3 RC steps on this page, word for word in spirit.</dd>
+   <dt><a href="https://youtu.be/DxbO05z9QC8">Stevan (137 to 180): the mistakes that cost him years</a></dt><dd>Learn concepts first, then real questions. Study with purpose. Two-mistake review. RC daily. Predict answers. Sleep. Don't chase hacks. Retake if your practice scores are higher.</dd>
+   <dt><a href="https://youtu.be/2Ib_OIP_vxM">Julian Sarafian (170): how to score in the 170s</a></dt><dd>Overview first, then practice untimed for form, then shrink the time to test time. Oldest tests first. Cross out wrong answers. Diagram conditionals. Don't be discouraged by your first score. Don't rush.</dd>
+  </dl>
+  <div>
+   <h3 style="margin-top:8px">Where they disagree</h3>
+   <ul>
+    <li><b>Logic Games:</b> Julian's 2023 video covers them. The test dropped them in 2024, so the plan does too.</li>
+    <li><b>Question types:</b> Diego says forget them, Stevan says learn them. The plan teaches them in weeks 1–2, then runs the same 3 steps on every question.</li>
+    <li><b>Hours:</b> Julian ramps to 5–7 hours a day. The plan uses Blueprint's 1.5. Only full test days run longer.</li>
+    <li><b>Full tests:</b> Stevan says weekly tests only in the last month. The plan does sections almost daily, a full test every week once timing starts, and two a week at the end, each one reviewed the next day.</li>
+    <li><b>Deadline:</b> Both say don't rush. The plan aims at April with a checkpoint in February. June is the backup.</li>
+   </ul>
+  </div>
+ </div>
+</div>
+</template>
+
+<template id="t-learn">
+<div class="two ref">
+ <div class="card" id="args">
+  <h2>Arguments</h2>
+  <p>Most LR questions are arguments: a <b>conclusion</b> (the main claim) and <b>premises</b> (the reasons for it). Find the conclusion first, then ask whether the premises really prove it.</p>
+  <h3>Conclusion signals</h3><p>therefore · thus · so · hence · consequently · it follows that · which shows that · clearly</p>
+  <h3>Premise signals</h3><p>because · since · for · given that · as · after all · due to · for example</p>
+  <p>A <b>sub-conclusion</b> is supported by a premise and then supports the main conclusion. Test it: the main conclusion is the one that doesn't support anything else.</p>
+  <p><b>Opposing view:</b> "Some people claim X. But…" The claim before "but" is usually what the author rejects.</p>
+ </div>
+ <div class="card" id="cond">
+  <h2>Sufficient and necessary</h2>
+  <p>"If A, then B" is written <span class="mono">A → B</span>. A is enough (sufficient) for B; B is required (necessary) for A.</p>
+  <p><b>The one valid flip:</b> reverse and negate both: <span class="mono">not B → not A</span>.</p>
+  <p><b>The two traps:</b> reversing only (<span class="mono">B → A</span>) and negating only (<span class="mono">not A → not B</span>). Both are wrong. These are favorite flaws.</p>
+  <h3>Sufficient words (left side)</h3><p>if · when · whenever · every · all · any · each · anyone who</p>
+  <h3>Necessary words (right side)</h3><p>only · only if · requires · must · needs · necessary · without · until</p>
+  <dl>
+   <dt>"Only members can vote."</dt><dd><span class="mono">vote → member</span></dd>
+   <dt>"No cats are dogs."</dt><dd><span class="mono">cat → not dog</span></dd>
+   <dt>"You'll fail unless you study."</dt><dd>Replace "unless" with "if not": <span class="mono">not study → fail</span></dd>
+  </dl>
+  <p class="muted small">"Some" and "most" don't make arrows. Write conditionals down; don't do them in your head.</p>
+ </div>
+ <div class="card" id="types">
+  <h2>LR question types</h2>
+  <p class="muted small">Know them so you recognize them. Same 3 steps on all of them. The prediction changes:</p>
+  <dl>
+   <dt>Main conclusion</dt><dd>The claim everything else supports.</dd>
+   <dt>Role of a statement</dt><dd>Conclusion, premise, sub-conclusion, or a view the author rejects?</dd>
+   <dt>Method of reasoning</dt><dd>How the argument moves, in general words.</dd>
+   <dt>Flaw</dt><dd>Name the hole you found in step 2.</dd>
+   <dt>Necessary assumption</dt><dd>Something that must be true for it to work. Negate it: the argument should fall apart.</dd>
+   <dt>Sufficient assumption</dt><dd>Something that makes the conclusion airtight. Usually links the new idea in the conclusion to the premise.</dd>
+   <dt>Strengthen / Weaken</dt><dd>Plug the hole / make it wider.</dd>
+   <dt>Must be true</dt><dd>Only what the facts force. No new information.</dd>
+   <dt>Most strongly supported</dt><dd>What the facts point to. Small and safe beats bold.</dd>
+   <dt>Principle</dt><dd>A general rule that matches the specific case.</dd>
+   <dt>Parallel reasoning / flaw</dt><dd>Same structure (and same mistake), different topic.</dd>
+   <dt>Resolve the paradox</dt><dd>One fact that lets both surprising facts be true.</dd>
+   <dt>Point at issue</dt><dd>The one claim the two speakers disagree (or agree) about.</dd>
+   <dt>Evaluate</dt><dd>The question whose answer would make the argument better or worse.</dd>
+  </dl>
+ </div>
+ <div class="card" id="flaws">
+  <h2>Classic flaws</h2>
+  <dl>
+   <dt>Correlation to cause</dt><dd>Two things happen together, so one must cause the other. Ignores reverse cause or a third factor.</dd>
+   <dt>Sufficient / necessary mix-up</dt><dd>Treats a requirement as a guarantee, or the reverse.</dd>
+   <dt>Bad sample</dt><dd>A survey or group that doesn't represent the whole.</dd>
+   <dt>Attacks the person</dt><dd>Goes after the speaker, not the argument.</dd>
+   <dt>Weak authority or popularity</dt><dd>An expert outside their field, or "everyone believes it."</dd>
+   <dt>Word changes meaning</dt><dd>A key term means one thing in the premise and another in the conclusion.</dd>
+   <dt>Part and whole</dt><dd>True of the parts, so true of the whole (or the reverse).</dd>
+   <dt>False choice</dt><dd>Only two options when there are more.</dd>
+   <dt>Circular</dt><dd>Assumes the very thing it's trying to prove.</dd>
+   <dt>No proof, so false</dt><dd>Lack of evidence for X is treated as proof X is false.</dd>
+   <dt>Percent vs. number</dt><dd>A rate went up, so the amount did too (or the reverse).</dd>
+   <dt>Straw man</dt><dd>Answers a weaker version of the other side.</dd>
+   <dt>Ignores alternatives</dt><dd>Picks one explanation when others fit the facts.</dd>
+  </dl>
+ </div>
+ <div class="card" id="rc">
+  <h2>Reading comprehension</h2>
+  <p>Four passages, about 27 questions. One set is comparative: two shorter passages, one set of questions.</p>
+  <ol><li>Engage with every sentence.</li><li>After each sentence: what does the author think?</li><li>Summarize the main point in 2–3 sentences before the questions.</li></ol>
+  <h3>Questions you'll see</h3>
+  <dl>
+   <dt>Main point / primary purpose</dt><dd>Your summary from step 3.</dd>
+   <dt>Author's attitude</dt><dd>Your notes from step 2. Watch for mild words: "cautiously," "qualified."</dd>
+   <dt>Role of a paragraph or phrase</dt><dd>Why it's there, not what it says.</dd>
+   <dt>Inference / detail</dt><dd>Go back to the lines. The right answer is supported by the text.</dd>
+   <dt>Comparative</dt><dd>How the two authors relate: agree, disagree, one builds on the other?</dd>
+  </dl>
+ </div>
+ <div class="card" id="day">
+  <h2>The test itself</h2>
+  <ul>
+   <li>Four sections, 35 minutes each at standard time, about 25–27 questions each.</li>
+   <li>Two Logical Reasoning and one Reading Comp count. One extra section, LR or RC, doesn't count, and you can't tell which one.</li>
+   <li>10-minute break after section 2.</li>
+   <li>Score 120–180. Wrong answers cost nothing. Never leave a blank.</li>
+   <li>No Logic Games since August 2024.</li>
+   <li>LSAT Writing is separate, done online, unscored, and sent to schools. It opens shortly before your test date in your LSAC account.</li>
+   <li>This format runs through June 2027. A new format starts August 2027.</li>
+  </ul>
+  <h3>ADHD accommodations</h3>
+  <p>LSAC can approve extra time. Register for the test first, then use "Request or Modify Accommodations" in your LSAC account. The deadline is the same as the registration deadline, with no exceptions. Gather your documentation now. If approved, set it on the Setup page so the practice timers match.</p>
+ </div>
+</div>
+</template>
+
+<script>
+{
+const KEY='lsat-ready-v1';
+const DEF={start:'2026-12-14',test:'2027-04-08',goal:165,rest:0,acc:1,done:{},pts:[],miss:[],timer:null};
+let S;
+try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=JSON.parse(JSON.stringify(DEF))}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const P=s=>{const[a,b,c]=String(s).split('-').map(Number);return new Date(a,b-1,c)};
+const K=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const add=(d,n)=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()+n);return x};
+const diff=(a,b)=>Math.round((b-a)/864e5);
+const today=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const DL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fmt=d=>DW[d.getDay()]+', '+MN[d.getMonth()]+' '+d.getDate();
+const PH=['Foundations','Slow and untimed','Timed sections','Test simulation'];
+const PC=['var(--p0)','var(--p1)','var(--p2)','var(--p3)'];
+const LT={args:'Arguments',cond:'Sufficient and necessary',types:'LR question types',flaws:'Classic flaws',rc:'Reading comprehension',day:'The test itself'};
+const STEPS=['1 Engage: misread or rushed','2 Destroy: missed the structure or hole','3 Predict: no prediction','Answer choices: fell for a trap','Time: ran out or rushed','Concept I didn’t know'];
+const KD=[
+ ['2027-02-18','Checkpoint. Compare your recent practice tests to your goal. Far off? Move to June now, while changing the date is still free (check LSAC for the exact cutoff).'],
+ ['2027-02-25','Last day to register for April and to request ADHD accommodations. Same deadline, no exceptions.'],
+ ['2027-04-08','April LSAT window, April 8–10.'],
+ ['2027-04-28','April scores released.'],
+ ['2027-04-29','Backup: last day to register for June, the last test in today’s format.']];
+
+const B=(m,t,h,x)=>Object.assign({m,t,h},x||{});
+const real=()=>Math.round(35*S.acc);
+const ptMin=()=>Math.round(140*S.acc+10);
+const lrSec=L=>B(L||45,L?`Timed LR section, ${L} min`:'Untimed LR section',L?`One Logical Reasoning section from the oldest PrepTest you haven’t used. Hard stop at ${L} minutes. Same 3 steps on every question. Flag any guess.`:`One Logical Reasoning section from the oldest PrepTest you haven’t used. The timer is only a guide: if it runs out, note where you got to and finish slowly. All 3 steps on every question. Flag any guess.`,{sec:1,k:'lr'});
+const rcSec=L=>B(L||45,L?`Timed RC section, ${L} min`:'Untimed RC section',L?`One Reading Comp section from the oldest PrepTest you haven’t used. Hard stop at ${L} minutes. Author’s view after every sentence, summary before the questions.`:`One Reading Comp section, oldest unused PrepTest. Timer is a guide. Author’s view after every sentence, 2–3 sentence summary before the questions.`,{sec:1,k:'rc'});
+const rev=m=>B(m,'Review: two mistakes per miss','Every miss and every flagged guess: why is the right answer right? Why did my pick look good, and why is it wrong? Which step slipped? Log it.',{k:'rev'});
+const rcP=(m,t)=>B(m,'RC: one passage','One Reading Comp passage and its questions. Author’s view after every sentence, summary before the questions.'+(t?' Aim for about 9 minutes, then review it.':''),{k:'rc'});
+const lrQ=(n,m)=>B(m,`LR: ${n} questions, untimed`,'From a LawHub drill set or the oldest PrepTest. All 3 steps on each. Predict before you look at A–E. Check each answer right after.',{k:'lr'});
+const ptB=(t,h)=>B(ptMin(),t||'Full practice test',h||'LawHub, Test mode, the newest test you haven’t used. Four sections in a row, 10-minute break after section 2. Phone in another room. Log the score on Scores.',{pt:1,k:'pt'});
+const ptRev=()=>B(60,'Review the last practice test','Every miss and every flagged guess, two-mistake review. Log each miss. Which step slips most?',{k:'rev'});
+const learn=(tp,m)=>B(m,'Learn: '+LT[tp],'Read the card, then explain it out loud in your own words, like teaching a friend.',{k:'learn',topic:tp});
+
+function shape(){const td=Math.max(1,diff(P(S.start),P(S.test)));const N=Math.ceil(td/7);const F=N>=10?2:1;const SW=N>=12?4:N>=7?3:2;const M=Math.max(0,N-F-SW);const U=Math.ceil(M*.45);return{td,N,F,SW,U,T:M-U}}
+const phaseOf=(w,s)=>w<s.F?0:w<s.F+s.U?1:w<s.F+s.U+s.T?2:3;
+const lim=(t,T)=>T<=1?real():Math.round(35*S.acc*(1+.45*(1-t/(T-1))));
+
+function build(ph,w,k,s){
+ if(ph===0){
+  if(w===0)return[
+   [ptB('Diagnostic practice test','LawHub free account, an official PrepTest, Test mode. Don’t study first. This number is only a starting point: one coach started at 137, another at 142, and both ended in the 170s.')],
+   [learn('args',25),lrQ(8,30),rcP(25)],
+   [learn('types',25),lrQ(8,30),rcP(25)],
+   [learn('flaws',25),lrQ(8,30),rcP(25)],
+   [learn('cond',25),lrQ(8,30),rcP(25)],
+   [B(40,'Review the diagnostic','Pick 10 misses. For each: why the right answer is right, why your pick looked good. Don’t worry about the score.',{k:'rev'}),learn('rc',20),rcP(25)]][k];
+  const tp=['args','types','flaws','cond','rc','types'][k];
+  return[learn(tp,15),lrQ(10,35),rev(25),rcP(15)];
+ }
+ if(ph===1)return(k===1||k===4)?[rcSec(0),rev(30),lrQ(5,15)]:[lrSec(0),rev(30),rcP(15)];
+ if(ph===2){
+  const t=w-s.F-s.U,L=lim(t,s.T),ptW=t<s.T-1,after=t>0;
+  return[after?[ptRev(),rcP(20,1)]:[lrSec(L),rev(35),rcP(15,1)],[rcSec(L),rev(35),lrQ(5,15)],[lrSec(L),rev(35),rcP(15,1)],[lrSec(L),rev(35),rcP(15,1)],[rcSec(L),rev(40)],ptW?[ptB()]:[lrSec(L),rcSec(L),rev(30)]][k];
+ }
+ const L=real();
+ return[[ptB()],[ptRev(),rcP(20,1)],[lrSec(L),rev(35),rcP(15,1)],[ptB()],[ptRev(),rcP(20,1)],[B(40,'Redo 15 from your miss log','Pick 15 logged misses from at least two weeks ago. Do them cold with all 3 steps before you look at your notes.',{k:'rev'}),rcSec(L)]][k];
+}
+
+function day(d){
+ const st=P(S.start),te=P(S.test),s=shape();
+ const di=diff(st,d),left=diff(d,te);
+ if(di<0)return{type:'before'};
+ if(left===0)return{type:'test'};
+ if(left<0)return{type:'after'};
+ const w=Math.floor(di/7),ph=phaseOf(w,s),o={w,ph,N:s.N};
+ if(left===1)return Object.assign(o,{type:'eve',blocks:[B(0,'Rest','No studying. Check your ID and LSAC admission ticket, plan the route (or set up the room), lay out what you need, and go to bed on time.',{k:'rest'})]});
+ if(d.getDay()===+S.rest)return Object.assign(o,{type:'rest'});
+ if(left<=3)return Object.assign(o,{type:'light',blocks:[rcP(15,1),B(20,'Re-read the Method page','The three LR steps and the three RC steps. Nothing new. Stop there.',{k:'learn'})].concat(left===3?[B(50,'LSAT Writing, if it’s open','Check your LSAC account. If the writing sample is open, do it today and be done with it.',{k:'learn'})]:[])});
+ let k=0;for(let x=add(st,w*7);x<d;x=add(x,1))if(x.getDay()!==+S.rest)k++;
+ return Object.assign(o,{type:'study',k,blocks:build(ph,w,Math.min(k,5),s)});
+}
+
+const doneOf=key=>S.done[key]||[];
+const isDone=(key,i)=>doneOf(key).includes(i);
+function totals(){
+ const st=P(S.start),s=shape();let sec=0,pt=0,ds=0,dpt=0,days=0;const t=today();
+ for(let i=0;i<=s.td;i++){const d=add(st,i),x=day(d);if(!x.blocks||x.type==='eve')continue;days++;const key=K(d);
+  x.blocks.forEach((b,j)=>{if(b.sec){sec++;if(isDone(key,j))ds++}if(b.pt){pt++;if(isDone(key,j))dpt++}})}
+ return{sec,pt,ds,dpt,days};
+}
+
+let peek=null,showMiss=false,ac=null,resetAsk=false;
+const $=id=>document.getElementById(id);
+const main=$('main');
+
+function stepChips(k){
+ if(k==='lr'||k==='pt')return'<div class="steps"><span>1 Engage every sentence</span><span>2 Destroy the argument</span><span>3 Predict, then A–E</span></div>';
+ if(k==='rc')return'<div class="steps"><span>1 Engage every sentence</span><span>2 What does the author think?</span><span>3 Summarize in 2–3 sentences</span></div>';
+ return'';
+}
+function clockLeft(){const T=S.timer;if(!T)return 0;return T.run?Math.max(0,Math.ceil((T.end-Date.now())/1000)):T.left}
+const mmss=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
+
+function missForm(){return`<form id="mf" class="card" style="margin-top:14px">
+ <h3>Log a miss</h3>
+ <div class="f3"><div><label for="m-src">Which question</label><input id="m-src" placeholder="PT 141, S2, Q14" required></div>
+ <div><label for="m-sec">Section</label><select id="m-sec"><option>LR</option><option>RC</option></select></div>
+ <div><label for="m-step">What slipped</label><select id="m-step">${STEPS.map((x,i)=>`<option value="${i}">${x}</option>`).join('')}</select></div></div>
+ <label for="m-right">Why the right answer is right</label><textarea id="m-right" rows="2"></textarea>
+ <label for="m-wrong">Why my pick looked good, and why it’s wrong</label><textarea id="m-wrong" rows="2"></textarea>
+ <div class="row" style="margin-top:12px"><button class="pri" type="submit">Save miss</button><span class="muted small" id="m-ok"></span></div>
+</form>`}
+
+function vToday(){
+ const t=today();let d=peek||t;let x=day(d),pre='';
+ if(x.type==='before'){d=P(S.start);x=day(d);pre=`<div class="note">The plan starts ${fmt(d)}. Here’s day 1.</div>`}
+ const key=K(d),tot=totals(),s=shape(),left=diff(t,P(S.test));
+ let body='';
+ if(x.type==='rest')body='<h2 style="margin-top:14px">Rest day</h2><p>One a week, on purpose. Nothing to do. Your brain files away the week while you’re off.</p>';
+ else if(x.type==='test')body='<h2 style="margin-top:14px">Test day</h2><p>Eat, arrive early, and run the same 3 steps on every question. Wrong answers cost nothing, so never leave a blank.</p>';
+ else if(x.type==='after')body='<h2 style="margin-top:14px">Test done</h2><p>Scores come out about three weeks later (April 28 for the April test). Keep a light routine going until then, in case you retake. If your practice scores were higher than your official score, retaking is the right call.</p>';
+ else{
+  const T=S.timer&&S.timer.key===key?S.timer:null;
+  if(T){const b=x.blocks[T.i]||{};const l=clockLeft();
+   body+=`<div class="timer ${T.run?'run':''} ${l===0?'up':''}"><div class="muted small">${esc(b.t||'')}</div><div id="clock">${mmss(l)}</div>${stepChips(b.k)}
+   <div class="row" style="margin-top:12px">${l===0?'<b>Time.</b>':T.run?'<button data-act="pause">Pause</button>':'<button data-act="resume">Resume</button>'}<button class="pri" data-act="tdone">Done with this block</button><button data-act="tstop">Stop timer</button></div></div>`}
+  body+='<ol class="blks">'+x.blocks.map((b,i)=>{const on=isDone(key,i);return`<li class="blk ${on?'on':''}"><button class="chk" data-act="chk" data-i="${i}" aria-pressed="${on}" aria-label="Mark ${esc(b.t)} done">✓</button><div class="bm">${b.m?b.m+' min':''}</div><div class="bt"><h3>${esc(b.t)}</h3><p>${esc(b.h)}</p>${b.topic?`<p><a href="#learn" data-act="go" data-to="${b.topic}">Open the ${esc(LT[b.topic])} card</a></p>`:''}${b.k==='rev'?'<p><a href="#" data-act="miss">Log a miss</a></p>':''}</div>${b.m&&!on?`<button class="go" data-act="start" data-i="${i}">Start</button>`:'<span></span>'}</li>`}).join('')+'</ol>';
+  const mins=x.blocks.reduce((a,b)=>a+b.m,0);
+  body+=`<p class="muted small" style="margin-top:10px">${mins?mins+' minutes in all.'+(x.blocks.length>1?' Take a 5-minute break between blocks.':''):''}</p>`;
+  if(showMiss)body+=missForm();
+ }
+ const y=add(t,-1),yx=day(y);
+ const missed=!peek&&x.type==='study'&&yx.type==='study'&&doneOf(K(y)).length<yx.blocks.length;
+ const nk=KD.find(z=>diff(t,P(z[0]))>=0);
+ const isT=K(d)===K(t);
+ main.innerHTML=`<div class="grid"><section class="card">
+  <div class="dayhead"><div><h2 style="margin:0">${isT?'Today, ':''}${fmt(d)}</h2>${x.w!=null?`<p class="muted small">Week ${x.w+1} of ${x.N} · <span class="tag" style="background:${PC[x.ph]}${x.ph===0?';color:var(--ink)':''}">${PH[x.ph]}</span></p>`:''}</div>
+  <div class="dnav"><button data-act="prev" aria-label="Previous day">‹</button>${peek?'<button data-act="now">Today</button>':''}<button data-act="next" aria-label="Next day">›</button></div></div>
+  ${pre}${missed?'<div class="note">Missed yesterday? Don’t double up. Just do today.</div>':''}${body}
+ </section><aside class="card">
+  <div class="big">${Math.max(0,left)}</div><p><b>days to the test</b> <span class="muted">(${fmt(P(S.test))})</span></p>
+  <p style="margin-top:16px"><b>Practice sections</b> ${tot.ds} of ${tot.sec}</p><div class="meter"><i style="width:${tot.sec?tot.ds/tot.sec*100:0}%"></i></div>
+  <p><b>Full practice tests</b> ${tot.dpt} of ${tot.pt}</p><div class="meter"><i style="width:${tot.pt?tot.dpt/tot.pt*100:0}%;background:var(--red)"></i></div>
+  ${nk?`<div class="note"><b>${fmt(P(nk[0]))}</b><br>${nk[1]}</div>`:''}
+ </aside></div>`;
+}
+
+function vPlan(){
+ const st=P(S.start),s=shape(),t=today(),tot=totals();
+ let g='<div class="weeks"><span></span>'+[0,1,2,3,4,5,6].map(i=>`<span class="hd">${DW[add(st,i).getDay()]}</span>`).join('');
+ for(let w=0;w<s.N+1;w++){
+  let row='',any=false;
+  for(let i=0;i<7;i++){const d=add(st,w*7+i),di=w*7+i;if(di>s.td){row+='<span class="cell blank"></span>';continue}any=true;const x=day(d),key=K(d);
+   let cls='cell',fill=0,col='var(--p0)';
+   if(x.type==='rest'||x.type==='eve')cls+=' rest';else if(x.type==='test')cls+=' test';else{col=PC[x.type==='light'?3:x.ph];fill=x.blocks.length?doneOf(key).length/x.blocks.length:0}
+   if(key===K(t))cls+=' today';
+   row+=`<button class="${cls}" style="color:${col};box-shadow:inset 0 0 0 2px ${x.type==='test'?'transparent':col}" data-act="peek" data-d="${key}" title="${fmt(d)}" aria-label="${fmt(d)}"><b style="height:${fill*100}%"></b></button>`}
+  if(any)g+=`<span class="wl">Wk ${w+1}</span>`+row;
+ }
+ g+='</div>';
+ const ph=[0,1,2,3].map(i=>{const n=[s.F,s.U,s.T,s.SW][i];return n?`<span style="--c:${PC[i]}">${PH[i]}, ${n} wk</span>`:''}).join('');
+ main.innerHTML=`<div class="grid"><section class="card"><h2>${s.N} weeks, ${tot.pt} full practice tests, ${tot.sec} practice sections</h2>
+  <p class="muted small">Each square is a day. It fills as you tick off blocks. Tap one to see that day.</p>
+  <div class="legend">${ph}<span style="--c:var(--red)">Test</span></div>${g}</section>
+  <aside class="card"><h2>Key dates</h2><p class="small">Register for April early, then request accommodations right away in your LSAC account.</p><ul class="kd">${KD.map(z=>`<li><b>${MN[P(z[0]).getMonth()]} ${P(z[0]).getDate()}</b><span>${z[1]}</span></li>`).join('')}</ul>
+  <p class="muted small" style="margin-top:12px">Dates from <a href="https://www.lsac.org/LSATdates">LSAC</a>. Check there before you pay.</p></aside></div>`;
+}
+
+function vScores(){
+ const pts=S.pts.slice().sort((a,b)=>a.date<b.date?-1:1);
+ const last=pts.slice(-3),avg=last.length?Math.round(last.reduce((a,b)=>a+ +b.score,0)/last.length):null;
+ let ready='Take three practice tests to see your range.';
+ if(pts.length>=3)ready=avg>=S.goal-2?`Recent average ${avg}. Test-day range is about ${avg-6}–${Math.min(180,avg+5)}. You’re in range for ${S.goal}: keep the date.`:`Recent average ${avg}, goal ${S.goal}. Test-day range is about ${avg-6}–${Math.min(180,avg+5)}. Not in range yet. Both coaches say don’t rush: June is the backup.`;
+ const tally=STEPS.map((x,i)=>S.miss.filter(m=>+m.step===i).length),mx=Math.max(1,...tally);
+ main.innerHTML=`<div class="grid"><section class="card"><h2>Practice test scores</h2><p>${ready}</p>
+  <div class="fig" id="chart"><svg id="sv" role="img" aria-label="Practice test scores over time"></svg></div>
+  <form id="pf" class="f3" style="margin-top:12px"><div><label for="p-date">Date</label><input id="p-date" type="date" value="${K(today())}" required></div>
+  <div><label for="p-name">Which test</label><input id="p-name" placeholder="PrepTest 141"></div>
+  <div><label for="p-score">Score</label><input id="p-score" type="number" min="120" max="180" required></div>
+  <div style="align-self:end"><button class="pri" type="submit" style="margin-top:10px;width:100%">Add score</button></div></form>
+  ${pts.length?`<div class="scroll" style="margin-top:14px"><table><thead><tr><th>Date</th><th>Test</th><th class="n">Score</th><th></th></tr></thead><tbody>${pts.slice().reverse().map(p=>`<tr><td>${esc(fmt(P(p.date)))}</td><td>${esc(p.name||'')}</td><td class="n">${esc(p.score)}</td><td><button data-act="delpt" data-id="${esc(p.id)}" aria-label="Delete score">Delete</button></td></tr>`).join('')}</tbody></table></div>`:''}
+ </section><aside class="card"><h2>Where points leak</h2>
+  ${S.miss.length?`<div class="bars">${STEPS.map((x,i)=>`<div><span>${x}</span><i style="width:${tally[i]/mx*100}%"></i><em>${tally[i]}</em></div>`).join('')}</div><p class="muted small" style="margin-top:8px">The longest bar is the step to slow down on this week.</p>`:'<p class="muted">Log misses during review and this fills in.</p>'}
+  ${missForm()}
+  ${S.miss.length?`<details style="margin-top:12px"><summary>Miss log (${S.miss.length})</summary>${S.miss.slice().reverse().map(m=>`<div style="padding:10px 0;border-bottom:1px solid var(--rule)"><b>${esc(m.src)}</b> <span class="muted small">${esc(m.sec)} · ${esc(STEPS[+m.step]||'')}</span>${m.right?`<p class="small">Right: ${esc(m.right)}</p>`:''}${m.wrong?`<p class="small">Mine: ${esc(m.wrong)}</p>`:''}<button data-act="delmiss" data-id="${esc(m.id)}">Delete</button></div>`).join('')}</details>`:''}
+ </aside></div>`;
+ drawChart();
+}
+
+let ro=null;
+function drawChart(){
+ const s=$('sv');if(!s)return;
+ const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W)return;const pts=S.pts.slice().sort((a,b)=>a.date<b.date?-1:1);
+  const st=P(S.start),te=P(S.test),span=Math.max(1,diff(st,te));
+  const vals=pts.map(p=>+p.score).concat([+S.goal]);const lo=Math.max(120,Math.floor((Math.min(...vals)-6)/5)*5),hi=Math.min(180,Math.ceil((Math.max(...vals)+4)/5)*5);
+  const m={l:40,r:16,t:16,b:30},X=d=>m.l+Math.max(0,Math.min(1,diff(st,d)/span))*(W-m.l-m.r),Y=v=>m.t+(hi-v)/Math.max(1,hi-lo)*(H-m.t-m.b);
+  let o='';const step=hi-lo>30?10:5;
+  for(let v=lo;v<=hi;v+=step)o+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)"/><text x="${m.l-6}" y="${Y(v)+5}" text-anchor="end">${v}</text>`;
+  o+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(S.goal)}" y2="${Y(S.goal)}" stroke="var(--red)" stroke-width="2" stroke-dasharray="6 5"/><text x="${W-m.r}" y="${Y(S.goal)-8}" text-anchor="end" fill="var(--red)">Goal ${esc(S.goal)}</text>`;
+  const months=[];for(let d=new Date(st.getFullYear(),st.getMonth()+1,1);d<=te;d=new Date(d.getFullYear(),d.getMonth()+1,1))months.push(d);
+  months.forEach((d,i)=>{if(W<520&&i%2)return;o+=`<text x="${X(d)}" y="${H-8}" text-anchor="middle" fill="var(--mute)">${MN[d.getMonth()]}</text>`});
+  if(pts.length){o+=`<polyline fill="none" stroke="var(--blue)" stroke-width="3" points="${pts.map(p=>X(P(p.date))+','+Y(+p.score)).join(' ')}"/>`;
+   o+=pts.map(p=>`<circle cx="${X(P(p.date))}" cy="${Y(+p.score)}" r="5" fill="var(--blue)" stroke="var(--panel)" stroke-width="2"/>`).join('');
+   const l=pts[pts.length-1];o+=`<text x="${Math.min(X(P(l.date))+8,W-40)}" y="${Y(+l.score)-10}" font-weight="700">${esc(l.score)}</text>`}
+  else o+=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="var(--mute)">Your first score goes here</text>`;
+  s.innerHTML=o};
+ if(ro)ro.disconnect();ro=new ResizeObserver(draw);ro.observe(s);draw();
+}
+
+function vSetup(){
+ main.innerHTML=`<div class="two"><section class="card"><h2>Your plan</h2>
+  <div class="f3"><div><label for="s-start">Start date</label><input id="s-start" type="date" value="${esc(S.start)}"></div>
+  <div><label for="s-test">Test date</label><input id="s-test" type="date" value="${esc(S.test)}"></div>
+  <div><label for="s-goal">Goal score</label><input id="s-goal" type="number" min="120" max="180" value="${esc(S.goal)}"></div>
+  <div><label for="s-rest">Rest day</label><select id="s-rest">${DL.map((n,i)=>`<option value="${i}" ${+S.rest===i?'selected':''}>${n}</option>`).join('')}</select></div></div>
+  <label for="s-acc">Test time</label><select id="s-acc">${[[1,'Standard (35 min a section)'],[1.5,'50% extra time (53 min)'],[2,'Double time (70 min)']].map(a=>`<option value="${a[0]}" ${+S.acc===a[0]?'selected':''}>${a[1]}</option>`).join('')}</select>
+  <p class="muted small" style="margin-top:8px">Set extra time only once LSAC approves it. The practice timers follow it.</p></section>
+  <section class="card"><h2>Backup</h2><p class="small">Progress lives in this browser only. Copy it somewhere safe now and then, and paste it back to restore.</p>
+  <textarea id="bk" rows="5"></textarea>
+  <div class="row" style="margin-top:10px"><button data-act="copy">Copy backup</button><button data-act="load">Restore from pasted text</button><span class="muted small" id="bk-ok"></span></div>
+  <div class="row" style="margin-top:20px">${resetAsk?'<span>Erase all progress?</span><button data-act="reset2" style="color:var(--red)">Yes, erase</button><button data-act="reset0">Keep it</button>':'<button data-act="reset1">Start over</button>'}</div></section></div>`;
+ $('bk').value=JSON.stringify(Object.assign({},S,{timer:null}));
+}
+
+function vStatic(id,anchor){main.innerHTML='';main.appendChild($(id).content.cloneNode(true));if(anchor){const a=$(anchor);if(a)a.scrollIntoView({block:'start'})}}
+
+const views={today:vToday,plan:vPlan,method:()=>vStatic('t-method'),learn:()=>vStatic('t-learn',jump),scores:vScores,setup:vSetup};
+let jump=null;
+function route(){
+ const h=(location.hash||'#today').slice(1),v=views[h]?h:'today';
+ document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));
+ views[v]();jump=null;
+ const left=diff(today(),P(S.test));$('hdr').textContent=left>=0?`Test ${fmt(P(S.test))}, goal ${S.goal}`:'';
+}
+const render=()=>{const y=scrollY;route();scrollTo(0,y)};
+
+function beep(){try{if(!ac)return;[0,.35,.7].forEach(t=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=660;g.gain.setValueAtTime(.2,ac.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t+.3);o.connect(g).connect(ac.destination);o.start(ac.currentTime+t);o.stop(ac.currentTime+t+.3)})}catch(e){}}
+function toggle(key,i,on){const a=doneOf(key).filter(x=>x!==i);if(on)a.push(i);S.done[key]=a;save()}
+
+document.addEventListener('click',e=>{
+ const el=e.target.closest('[data-act]');if(!el)return;const a=el.dataset.act;const key=K(peek||(day(today()).type==='before'?P(S.start):today()));const i=+el.dataset.i;
+ if(a==='go'){jump=el.dataset.to;return}
+ e.preventDefault();
+ if(a==='chk'){toggle(key,i,!isDone(key,i));if(S.timer&&S.timer.key===key&&S.timer.i===i&&isDone(key,i))S.timer=null;save();render()}
+ else if(a==='start'){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(err){}const b=day(P(key)).blocks[i];S.timer={key,i,run:true,end:Date.now()+b.m*60000,left:b.m*60};save();render()}
+ else if(a==='pause'){S.timer.left=clockLeft();S.timer.run=false;save();render()}
+ else if(a==='resume'){S.timer.end=Date.now()+S.timer.left*1000;S.timer.run=true;save();render()}
+ else if(a==='tdone'){toggle(S.timer.key,S.timer.i,true);S.timer=null;save();render()}
+ else if(a==='tstop'){S.timer=null;save();render()}
+ else if(a==='prev'||a==='next'){peek=add(P(key),a==='prev'?-1:1);if(K(peek)===K(today()))peek=null;showMiss=false;render()}
+ else if(a==='now'){peek=null;render()}
+ else if(a==='peek'){const d=P(el.dataset.d);peek=K(d)===K(today())?null:d;location.hash='today'}
+ else if(a==='miss'){showMiss=!showMiss;render()}
+ else if(a==='delpt'){S.pts=S.pts.filter(p=>p.id!==el.dataset.id);save();render()}
+ else if(a==='delmiss'){S.miss=S.miss.filter(p=>p.id!==el.dataset.id);save();render()}
+ else if(a==='copy'){const v=$('bk').value;navigator.clipboard.writeText(v).then(()=>$('bk-ok').textContent='Copied.',()=>{$('bk').select();$('bk-ok').textContent='Select all and copy.'})}
+ else if(a==='load'){try{const o=JSON.parse($('bk').value);if(!o.start||!o.test)throw 0;S=Object.assign({},DEF,o,{timer:null});save();$('bk-ok').textContent='Restored.';route()}catch(err){$('bk-ok').textContent='That text isn’t a backup from this page.'}}
+ else if(a==='reset1'){resetAsk=true;render()}
+ else if(a==='reset0'){resetAsk=false;render()}
+ else if(a==='reset2'){S=JSON.parse(JSON.stringify(DEF));resetAsk=false;save();render()}
+});
+document.addEventListener('submit',e=>{
+ e.preventDefault();const f=e.target;const id=Date.now().toString(36);
+ if(f.id==='pf'){const sc=+$('p-score').value;if(sc<120||sc>180)return;S.pts.push({id,date:$('p-date').value,name:$('p-name').value.trim(),score:sc});save();render()}
+ if(f.id==='mf'){S.miss.push({id,date:K(today()),src:$('m-src').value.trim(),sec:$('m-sec').value,step:$('m-step').value,right:$('m-right').value.trim(),wrong:$('m-wrong').value.trim()});save();
+  ['m-src','m-right','m-wrong'].forEach(x=>$(x).value='');$('m-ok').textContent=`Saved. ${S.miss.length} in your log.`;if((location.hash||'#today')==='#scores')render()}
+});
+document.addEventListener('change',e=>{
+ const t=e.target;if(!t.id||!t.id.startsWith('s-'))return;
+ if(t.id==='s-start'&&t.value)S.start=t.value;if(t.id==='s-test'&&t.value)S.test=t.value;
+ if(t.id==='s-goal'){const g=+t.value;if(g>=120&&g<=180)S.goal=g}
+ if(t.id==='s-rest')S.rest=+t.value;if(t.id==='s-acc')S.acc=+t.value;
+ if(diff(P(S.start),P(S.test))<14)S.test=K(add(P(S.start),14));save();route();
+});
+setInterval(()=>{const T=S.timer;if(!T||!T.run)return;const l=clockLeft(),c=$('clock');if(c)c.textContent=mmss(l);
+ if(l===0){T.run=false;T.left=0;save();beep();if(c)render()}},500);
+window.addEventListener('hashchange',()=>{const j=jump;route();if(!j)scrollTo(0,0)});
+route();
+}
+</script>
+</body>
+</html>
